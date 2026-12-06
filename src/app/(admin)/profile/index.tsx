@@ -1,7 +1,11 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
     Alert,
+    Modal,
+    Platform,
+    Pressable,
     ScrollView,
     StatusBar,
     StyleSheet,
@@ -64,21 +68,31 @@ export default function AdminProfileScreen() {
     const dispatch = useAppDispatch();
     const insets = useSafeAreaInsets();
     const { user } = useAppSelector((state) => state.auth);
+    const [info, setInfo] = useState<{ title: string; body: string } | null>(null);
 
     const email = user?.email || '-';
 
+    const doSignOut = async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+            Alert.alert('Gagal Sign Out', error.message);
+            return;
+        }
+        dispatch(clearAuth());
+        router.replace('/');
+    };
+
     const handleSignOut = () => {
+        // Alert multi-tombol tidak jalan di web, jadi web pakai confirm bawaan browser.
+        if (Platform.OS === 'web') {
+            if (window.confirm('Apakah Anda yakin ingin keluar?')) {
+                void doSignOut();
+            }
+            return;
+        }
         Alert.alert('Sign Out', 'Apakah Anda yakin ingin keluar?', [
             { text: 'Batal', style: 'cancel' },
-            {
-                text: 'Keluar',
-                style: 'destructive',
-                onPress: async () => {
-                    await supabase.auth.signOut();
-                    dispatch(clearAuth());
-                    router.replace('/login');
-                },
-            },
+            { text: 'Keluar', style: 'destructive', onPress: doSignOut },
         ]);
     };
 
@@ -130,17 +144,26 @@ export default function AdminProfileScreen() {
                     <ProfileMenuItem
                         icon="info"
                         title="About Us"
-                        onPress={() => {}}
+                        onPress={() => setInfo({
+                            title: 'About Us',
+                            body: 'PayNex E-Wallet adalah aplikasi dompet digital untuk mencatat saldo, Cash In, dan Cash Out, lengkap dengan struk transaksi yang dibuat otomatis dari data transaksi kamu.',
+                        })}
                     />
                     <ProfileMenuItem
                         icon="file-text"
                         title="Syarat dan Ketentuan"
-                        onPress={() => {}}
+                        onPress={() => setInfo({
+                            title: 'Syarat dan Ketentuan',
+                            body: 'Dengan menggunakan aplikasi ini, kamu bertanggung jawab atas kebenaran data transaksi yang kamu masukkan dan keamanan akun kamu. Saldo yang tampil adalah catatan di aplikasi, bukan saldo di bank atau penyedia e-wallet mana pun.',
+                        })}
                     />
                     <ProfileMenuItem
                         icon="shield"
                         title="Kebijakan Privasi"
-                        onPress={() => {}}
+                        onPress={() => setInfo({
+                            title: 'Kebijakan Privasi',
+                            body: 'Data dompet dan transaksi kamu disimpan di database Supabase project ini dan hanya dipakai untuk menampilkan saldo, riwayat, dan struk transaksi kamu di aplikasi.',
+                        })}
                     />
                     <ProfileMenuItem
                         icon="log-out"
@@ -150,6 +173,36 @@ export default function AdminProfileScreen() {
                     />
                 </ScrollView>
             </View>
+
+            <Modal
+                visible={!!info}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setInfo(null)}
+            >
+                <Pressable
+                    onPress={() => setInfo(null)}
+                    style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 }}
+                >
+                    <Pressable
+                        onPress={() => {}}
+                        style={{ width: '100%', maxWidth: 380, backgroundColor: '#FFFFFF', borderRadius: 24, padding: 22 }}
+                    >
+                        <Text style={{ fontSize: 17, fontWeight: '700', color: '#0F172A', marginBottom: 10 }}>
+                            {info?.title}
+                        </Text>
+                        <Text style={{ fontSize: 14, lineHeight: 21, color: '#475569' }}>
+                            {info?.body}
+                        </Text>
+                        <TouchableOpacity
+                            onPress={() => setInfo(null)}
+                            style={{ marginTop: 18, backgroundColor: '#1F41BB', borderRadius: 999, paddingVertical: 12, alignItems: 'center' }}
+                        >
+                            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>Tutup</Text>
+                        </TouchableOpacity>
+                    </Pressable>
+                </Pressable>
+            </Modal>
         </View>
     );
 }

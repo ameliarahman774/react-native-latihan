@@ -5,6 +5,7 @@ import Chip from "./Chip";
 import LoadingUi from "./LoadingUi";
 import MyButton from "./MyButton";
 import MyTextInput from "./textInput";
+import StrukTransaksiModal from "./StrukTransaksiModal";
 import TransactionList from "./TransactionList";
 
 export {
@@ -15,5 +16,6 @@ export {
     LoadingUi,
     MyButton,
     MyTextInput,
+    StrukTransaksiModal,
     TransactionList
 };

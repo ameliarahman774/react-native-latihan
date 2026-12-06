@@ -5,13 +5,15 @@ type ButtonType = 'Primary' | 'Secondary'
 interface MyButtonInterface {
     btnType: ButtonType;
     text: String;
-    action: ()=>void
+    action: ()=>void;
+    disabled?: boolean
 }
 
 export default function myButton({
     btnType,
     text,
-    action
+    action,
+    disabled = false
 }:MyButtonInterface){
     const buttonStyle = ()=>{
         if(btnType==='Primary'){
@@ -28,8 +30,9 @@ export default function myButton({
     }
 
     return(
-        <TouchableOpacity 
-            style={[styles.button, buttonStyle()]}
+        <TouchableOpacity
+            style={[styles.button, buttonStyle(), disabled && { opacity: 0.6 }]}
+            disabled={disabled}
             onPress={action}>
             <Text style={[styles.buttonText, buttonTextStyle()]}>
                 {text}

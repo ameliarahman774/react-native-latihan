@@ -1,7 +1,7 @@
 import { LoadingUi, MyButton, MyTextInput } from "@/components";
 import { useRouter } from "expo-router";
 import React from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../../lib/supabase";
 import { useAppDispatch } from "../store/hooks";
 import { setAuth } from "../store/slices/authSlice";
@@ -23,7 +23,7 @@ export default function LoginScreen() {
       }
 
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
+        email: normalizedEmail,
         password: password,
       })
 
@@ -48,6 +48,23 @@ export default function LoginScreen() {
     }
   }
 
+
+  const onForgotPasswordPress = async () => {
+    try {
+      const normalizedEmail = email.trim()
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        throw new Error('Isi email yang valid dulu, baru klik Forgot Password')
+      }
+      setLoading(true)
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail)
+      if (error) throw error
+      Alert.alert('Info', 'Link reset password sudah dikirim ke email kamu. Cek inbox ya.')
+    } catch (error:any) {
+      Alert.alert('Error', error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <ScrollView style={styles.body}>
@@ -75,7 +92,9 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.buttonContainer}>
-          <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          <TouchableOpacity onPress={onForgotPasswordPress}>
+            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          </TouchableOpacity>
           <MyButton
             text="Sign in"
             btnType='Primary'
@@ -84,28 +103,9 @@ export default function LoginScreen() {
           <MyButton
             text="Create new account"
             btnType='Secondary'
-            action={() => console.log("Sign up pressed")}/>
+            action={() => router.push('/register')}/>
         </View>
 
-        <View style={styles.buttonBottomContainer}>
-          <Text style={styles.orText}>Or continue with</Text>
-          <View style={styles.orButtonContainer}>
-            <MyButton
-              text="Google"
-              btnType='Secondary'
-              action={() => console.log("Google pressed")}/>
-
-            <MyButton
-              text="Facebook"
-              btnType='Secondary'
-              action={() => console.log("Facebook pressed")}/>
-
-            <MyButton
-              text="Apple"
-              btnType='Secondary'
-              action={() => console.log("Apple pressed")}/>
-          </View>
-        </View>
         <LoadingUi visible={loading}/>
       </View>
     </ScrollView>

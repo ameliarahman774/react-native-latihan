@@ -3,6 +3,8 @@ import { useRouter } from "expo-router";
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from "react-native";
 import { supabase } from "../../lib/supabase";
+import { useAppDispatch } from "../store/hooks";
+import { clearAuth } from "../store/slices/authSlice";
 
 const RegisterScreen = () => {
   const [email, setEmail] = useState('')
@@ -10,6 +12,7 @@ const RegisterScreen = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const dispatch = useAppDispatch()
 
   const onSubmitRegister=async()=>{
     try{
@@ -24,8 +27,8 @@ const RegisterScreen = () => {
         throw new Error('Please enter a valid email address')
       }
 
-      if(password.length < 1){
-        throw new Error('Password is required')
+      if(password.length < 6){
+        throw new Error('Password minimal 6 karakter')
       }
 
       if(password != confirmPassword){
@@ -41,13 +44,14 @@ const RegisterScreen = () => {
         throw new Error(error.message)
       }
 
-      if (!session) Alert.alert(
-        'Info',
-        'Please check your inbox for email verification!',
-        [
-          {text: 'OK', onPress: () => router.push('/login')},
-        ]
-      )
+      // Habis bikin akun selalu diarahkan ke halaman login.
+      // Kalau Supabase langsung ngasih session, sign out dulu biar
+      // layout nggak ngelempar balik ke home.
+      if (session) {
+        await supabase.auth.signOut()
+        dispatch(clearAuth())
+      }
+      router.replace('/login')
 
     }catch(error:any){
       console.log('[onSubmitRegister]', error)
@@ -107,7 +111,7 @@ const RegisterScreen = () => {
           <MyButton
               text="Already have an account"
               btnType='Secondary'
-              action={() => console.log("Sign up pressed")}/>
+              action={() => router.replace('/login')}/>
         </View>
 
       </View>

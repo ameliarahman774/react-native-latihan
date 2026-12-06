@@ -47,7 +47,7 @@ function RootNavigation() {
     if (isAuthenticated && !inAuthGroup) {
       router.replace("/(admin)/home");
     } else if (!isAuthenticated && inAuthGroup) {
-      router.replace("/login");
+      router.replace("/");
     }
   }, [isAuthenticated, isLoading, segments]);
 

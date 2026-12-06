@@ -2,6 +2,27 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Fitur Struk Transaksi
+
+Struk dibuat otomatis dari data transaksi (bukan upload foto struk):
+
+- Setelah Cash In/Cash Out disimpan, struk langsung muncul berisi nominal, dompet, metode, catatan, waktu, ID transaksi, dan saldo setelah transaksi.
+- Di halaman home, ketuk transaksi pada daftar "Transaksi Hari Ini" untuk membuka struknya lagi.
+- Tombol pada struk membuat PDF: di HP PDF dibagikan lewat menu berbagi, di web dialog cetak browser dipakai untuk menyimpan PDF.
+
+## Setup Supabase (.env)
+
+File `.env` tidak ikut ter-push ke GitHub, jadi setiap clone harus membuat `.env` sendiri di folder root project (sejajar `package.json`), mencontoh `.env.example`:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
+```
+
+URL dan publishable/anon key diambil dari Supabase Dashboard > Project Settings > API Keys (bukan SQL Editor, dan bukan secret/service_role key). Setelah `.env` dibuat/diubah, restart Expo dengan `npx expo start -c` karena `.env` hanya dibaca saat Expo start.
+
+Tabel `transaksi` juga harus ada di Supabase. Kalau belum ada, jalankan `lib/supabase/migrations/0002_create_transaksi.sql` sekali di Supabase Dashboard > SQL Editor.
+
 ## Get started
 
 1. Install dependencies
